@@ -4,6 +4,8 @@
 
 <h1 align="center">背屏充电 · Rear Charge</h1>
 
+<p align="center"><strong>简体中文</strong> | <a href="README.en.md">English</a></p>
+
 <p align="center">让小米 17 Pro 的背屏，成为一块可自定义的充电仪表盘。</p>
 
 <p align="center">Shizuku · 免 Root · 单页大字 · RGB 配色 · 温度提醒</p>
@@ -86,18 +88,19 @@ Windows PowerShell 可直接运行 `./scripts/Test-Core.ps1`。APK 输出到 `bu
 
 已完成的 1.3.4 检查：203 项 Java 逻辑断言、11 项 Flutter 测试、24 个预览组合，以及发布 APK 的签名、ARM64 架构和 ZIP 对齐检查。自动化不替代小米真机验收。
 
-公开源码副本已独立构建，Android Lint 为 0 个错误、61 条警告。[首次 GitHub Actions](https://github.com/NiToot/RearCharge/actions/runs/46609587443)已通过分析、Flutter / Java 测试、ARM64 APK 构建与 Android Lint。详见[开源整理验证](docs/open-source-preparation.md)。
+公开源码副本已独立构建，Android Lint 为 0 个错误、61 条警告。[首次 GitHub Actions](https://github.com/NiToot/RearCharge/actions/runs/46609587443)已通过分析、Flutter / Java 测试、ARM64 APK 构建与 Android Lint。完整范围见[验证记录](docs/charging-1.3.4-validation.md)；后续文档整理不表示重新进行了 APK 或真机测试。
 
 ```text
-lib/                         主屏仪表盘、外观设置及预览
+lib/                        主屏仪表盘、外观设置及预览
 android/app/src/main/        原生背屏显示、Shizuku 服务、电池会话
 assets/                     应用图标
 scripts/                    本地构建与 Java 测试
-test/                      Flutter 测试
-tests/                     Java 逻辑测试及 Android 桩
-docs/                      使用、构建、来源及验证说明
-docs/images/               README 使用的示例效果图
-.github/workflows/          GitHub Actions 构建与测试
+test/                       Flutter 测试
+tests/                      Java 逻辑测试及 Android 桩
+docs/                       使用、构建、来源、许可及验证说明
+docs/images/                中英文 README 共用的示例效果图
+.github/                    GitHub Actions 与贡献指南
+README.md / README.en.md    中文 / English 项目入口
 ```
 
 ## 借鉴项目与致谢
@@ -113,6 +116,6 @@ docs/images/               README 使用的示例效果图
 
 ## 许可与参与
 
-沿用 **GPL-3.0**，详见 [LICENSE](LICENSE)。保留上游版权说明；第三方依赖与历史资源的权属见[来源说明](docs/UPSTREAM.md)。
+沿用 **GPL-3.0**，详见 [LICENSE](LICENSE)。保留上游版权说明；第三方依赖与历史资源的权属见[来源说明](docs/UPSTREAM.md)及[第三方许可声明](docs/THIRD_PARTY_NOTICES.md)。
 
-欢迎提交 Issue 和 Pull Request。反馈时请附设备型号、HyperOS / Android 版本、应用版本、Shizuku 状态和复现步骤；请先移除日志中的个人信息。参见 [贡献指南](CONTRIBUTING.md)与[发布指南](docs/PUBLISHING.md)。
+欢迎提交 Issue 和 Pull Request。反馈时请附设备型号、HyperOS / Android 版本、应用版本、Shizuku 状态和复现步骤；请先移除日志中的个人信息。参见[贡献指南](.github/CONTRIBUTING.md)与[版本发布步骤](docs/BUILDING.md#发布版本)。更新功能或限制时，请同步中英文 README。

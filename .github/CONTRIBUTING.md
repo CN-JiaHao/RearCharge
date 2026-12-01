@@ -1,6 +1,6 @@
 # 参与开发
 
-请先阅读 [README](README.md) 与[构建指南](docs/BUILDING.md)。项目沿用 GPL-3.0，提交代码时保留上游和第三方版权说明。
+请先阅读 [中文 README](../README.md) / [English README](../README.en.md) 与[构建指南](../docs/BUILDING.md)。项目沿用 GPL-3.0，提交代码时保留上游和第三方版权说明。
 
 ## 反馈问题
 

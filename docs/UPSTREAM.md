@@ -26,7 +26,7 @@ Rear Charge 自 2026-11-30 起派生，2026-12-01 整理 1.3.4 开源资料。�
 | [Shizuku API](https://github.com/RikkaApps/Shizuku-API) | `api` / `provider` 13.1.5 | [MIT](https://github.com/RikkaApps/Shizuku-API/blob/master/LICENSE) |
 | [Flutter](https://github.com/flutter/flutter) | UI、设置、预览与构建工具 | [BSD-3-Clause](https://github.com/flutter/flutter/blob/master/LICENSE) |
 
-Dart 依赖版本见 `pubspec.lock`，Android 依赖见 `android/app/build.gradle.kts`。Shizuku API 的许可声明保留在 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。第三方组件各自保留原许可；本仓库的 GPL-3.0 不替代第三方原有许可条款。
+Dart 依赖版本见 `pubspec.lock`，Android 依赖见 `android/app/build.gradle.kts`。Shizuku API 的许可声明保留在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。第三方组件各自保留原许可；本仓库的 GPL-3.0 不替代第三方原有许可条款。
 
 ## 图形与品牌
 

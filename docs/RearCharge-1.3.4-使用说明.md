@@ -49,6 +49,6 @@
 
 预览由界面代码绘制，使用演示数据，不是真机运行截图：
 
-![确认的大字上下排列](1.3.4-stacked-preview.png)
+![确认的大字上下排列](images/rear-classic.png)
 
 生命周期处理参考 [Android Activity 生命周期说明](https://developer.android.com/guide/components/activities/activity-lifecycle)：可见但暂停的页面与已经停止的页面需要区别处理。

@@ -1,6 +1,6 @@
 # 第三方许可说明
 
-Rear Charge 的派生代码沿用 [GPL-3.0](LICENSE)。MRSS 的作者署名保留在原文件中，来源和修改范围见 [UPSTREAM.md](docs/UPSTREAM.md)。
+Rear Charge 的派生代码沿用 [GPL-3.0](../LICENSE)。MRSS 的作者署名保留在原文件中，来源和修改范围见 [UPSTREAM.md](UPSTREAM.md)。
 
 本应用使用 Shizuku API / provider 13.1.5。以下保留其 MIT 许可声明，来源为 [RikkaApps/Shizuku-API](https://github.com/RikkaApps/Shizuku-API/blob/master/LICENSE)。
 

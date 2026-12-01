@@ -1,4 +1,4 @@
-# 构建与预览
+# 构建、预览与发布
 
 ## 环境
 
@@ -65,4 +65,18 @@ PNG 输出到 `build/layout-previews/`，README 使用的固定示例放在 `doc
 
 `.github/workflows/build.yml` 在推送、Pull Request 或手动触发时执行分析、Flutter 测试、Java 逻辑测试、ARM64 构建与 Android Lint。第三方 Actions 固定到提交 SHA。
 
-CI 不读取发布密钥、不要求 PAT、不自动发布 Release。上传的 `RearCharge-ci-arm64` artifact 是开发签名的 release 变体；正式 APK 按[发布指南](PUBLISHING.md)单独签名和发布。
+CI 不读取发布密钥、不要求 PAT、不自动发布 Release。上传的 `RearCharge-ci-arm64` artifact 是开发签名的 release 变体；正式 APK 按下列步骤单独签名和发布。
+
+## 发布版本
+
+1. 在准备发布的源码提交上完成分析、测试、构建和 Android Lint，检查对应的 GitHub Actions 结果。本地构建成功不代表云端检查已通过。
+2. 使用发布密钥构建 APK，核对包名、版本号、证书和 SHA-256。覆盖升级必须保持包名和签名一致；CI 的开发签名包不能直接覆盖原发布签名包。
+3. 为对应源码创建版本标签，并编写 Release 说明。附上 APK、对应标签的源码 ZIP、校验记录和使用说明；说明中的文档链接应固定到该标签，避免后续目录调整影响旧版发布页。
+4. 准确记录该版本的测试范围和设备验证情况。1.3.4 的历史结果见[验证记录](charging-1.3.4-validation.md)，后续版本应记录各自结果，不能沿用旧版结论。
+5. 核对附件、链接及校验值后发布。后续仅整理文档时，不移动已有版本标签或替换对应的 APK、源码归档和校验附件。
+
+公开仓库保留源码、测试、构建配置、Gradle wrapper、许可、项目来源和示例图。APK、源码归档及校验文件通过 Release 分发，不提交到源码仓库；本地交付目录 `dist/` 已被忽略。密钥、真实 `key.properties` / `local.properties`、构建缓存、本机工具链和内部工作笔记不进入仓库或发布附件。
+
+README 的中英文入口分别为根目录的 [README.md](../README.md) 和 [README.en.md](../README.en.md)，图片统一存放在 `docs/images/`。更新功能或限制时，同步两份说明并检查语言切换、文档及图片链接。详细使用、构建和验证文档目前为中文，英文 README 中已标明。
+
+私钥应保存在仓库外；若以后引入云端正式签名，应使用 [GitHub Actions Secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)，而非提交密码或私钥。
