@@ -52,7 +52,7 @@
 
 ## 安装与使用
 
-APK 通过本仓库的 **GitHub Releases** 分发，不提交到源码目录。若仓库尚未创建 Release，可按[构建指南](docs/BUILDING.md)自行构建；GitHub Actions 产物属于开发测试包。
+从 [1.3.4 预览版发布页](https://github.com/NiToot/RearCharge/releases/tag/v1.3.4)下载 APK、对应源码与校验记录。也可按[构建指南](docs/BUILDING.md)自行构建；GitHub Actions 产物属于开发测试包，不能直接覆盖原发布签名包。
 
 1. 安装 APK，启动 [Shizuku](https://github.com/RikkaApps/Shizuku)，然后打开「背屏充电」授权。
 2. 开启「插电自动显示」；需要正面锁屏后持续显示时，再开启「充电期间常亮」。
@@ -86,7 +86,7 @@ Windows PowerShell 可直接运行 `./scripts/Test-Core.ps1`。APK 输出到 `bu
 
 已完成的 1.3.4 检查：203 项 Java 逻辑断言、11 项 Flutter 测试、24 个预览组合，以及发布 APK 的签名、ARM64 架构和 ZIP 对齐检查。自动化不替代小米真机验收。
 
-公开源码副本已独立构建，Android Lint 为 0 个错误、61 条警告；GitHub Actions 尚未在目标仓库运行。详见[开源整理验证](docs/open-source-preparation.md)。
+公开源码副本已独立构建，Android Lint 为 0 个错误、61 条警告。[首次 GitHub Actions](https://github.com/NiToot/RearCharge/actions/runs/46609587443)已通过分析、Flutter / Java 测试、ARM64 APK 构建与 Android Lint。详见[开源整理验证](docs/open-source-preparation.md)。
 
 ```text
 lib/                         主屏仪表盘、外观设置及预览
