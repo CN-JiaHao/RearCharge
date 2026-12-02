@@ -54,6 +54,8 @@ The main screen focuses on battery features. Upstream app launching on the rear 
 
 ## Installation and use
 
+GitLab mirror: [yodo.nitoot/RearCharge](https://gitlab.com/yodo.nitoot/RearCharge), with [releases and APK downloads](https://gitlab.com/yodo.nitoot/RearCharge/-/releases). [GitHub Actions](https://github.com/NiToot/RearCharge/actions/workflows/sync-gitlab.yml) synchronizes source, tags and release attachments one way. See the [sync guide](docs/GITLAB_SYNC.md#english) for triggers, credentials and limitations.
+
 Download the APK, corresponding source archive and verification records from the [1.3.5 preview release](https://github.com/NiToot/RearCharge/releases/tag/v1.3.5). You can also [build from source (中文)](docs/BUILDING.md). GitHub Actions artifacts use a development signing key and cannot directly update an installation signed with the original release key.
 
 1. Install the APK, start [Shizuku](https://github.com/RikkaApps/Shizuku), then open Rear Charge and grant access.

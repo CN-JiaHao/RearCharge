@@ -54,6 +54,8 @@
 
 ## 安装与使用
 
+GitLab 同步仓库：[yodo.nitoot/RearCharge](https://gitlab.com/yodo.nitoot/RearCharge)，提供[版本及 APK 下载](https://gitlab.com/yodo.nitoot/RearCharge/-/releases)。源码、标签与发布附件通过 [GitHub Actions](https://github.com/NiToot/RearCharge/actions/workflows/sync-gitlab.yml) 单向同步；触发方式、凭据维护及限制见[同步说明](docs/GITLAB_SYNC.md)。
+
 从 [1.3.5 预览版发布页](https://github.com/NiToot/RearCharge/releases/tag/v1.3.5)下载 APK、对应源码与校验记录。也可按[构建指南](docs/BUILDING.md)自行构建；GitHub Actions 产物属于开发测试包，不能直接覆盖原发布签名包。
 
 1. 安装 APK，启动 [Shizuku](https://github.com/RikkaApps/Shizuku)，然后打开「背屏充电」授权。
