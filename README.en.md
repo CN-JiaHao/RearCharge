@@ -19,7 +19,7 @@
 
 **Rear Charge** is an Android charging app derived from MRSS's rear-display controls. It provides its own main-screen battery dashboard and rear-display charging page. Connecting a charger triggers the page; disconnecting closes it. With the keep-on option enabled, the app maintains or restores the rear charging page when the front screen is locked.
 
-Current source version: **1.3.5 (version code 2022)**; the published preview release is **1.3.4 (version code 2021)**. Version 1.3.5 embeds an adaptive power curve beneath the wattage and removes the rear power heading; see the [update and usage notes (中文)](docs/RearCharge-1.3.5-使用说明.md). The target device is the Xiaomi 17 Pro; compatibility depends on HyperOS and Shizuku. **Lock-screen timing, physical rear-display behavior and background survival still require testing on the device**. Historical 1.3.4 results are in the [validation record (中文)](docs/charging-1.3.4-validation.md).
+Current preview release: **1.3.5 (version code 2022)**. It embeds an adaptive power curve beneath the wattage and removes the rear power heading; see the [update and usage notes (中文)](docs/RearCharge-1.3.5-使用说明.md). The target device is the Xiaomi 17 Pro; compatibility depends on HyperOS and Shizuku. **Lock-screen timing, physical rear-display behavior and background survival still require testing on the device**.
 
 ## Previews
 
@@ -54,7 +54,7 @@ The main screen focuses on battery features. Upstream app launching on the rear 
 
 ## Installation and use
 
-Download the APK, corresponding source archive and verification records from the [1.3.4 preview release](https://github.com/NiToot/RearCharge/releases/tag/v1.3.4). You can also [build from source (中文)](docs/BUILDING.md). GitHub Actions artifacts use a development signing key and cannot directly update an installation signed with the original release key.
+Download the APK, corresponding source archive and verification records from the [1.3.5 preview release](https://github.com/NiToot/RearCharge/releases/tag/v1.3.5). You can also [build from source (中文)](docs/BUILDING.md). GitHub Actions artifacts use a development signing key and cannot directly update an installation signed with the original release key.
 
 1. Install the APK, start [Shizuku](https://github.com/RikkaApps/Shizuku), then open Rear Charge and grant access.
 2. Enable automatic display on charger connection (「插电自动显示」). To keep the rear page visible after locking the front screen, also enable keep-on while charging (「充电期间常亮」).
@@ -62,9 +62,9 @@ Download the APK, corresponding source archive and verification records from the
 4. Connect a charger and check the readings. Press the power button to lock the front screen and confirm that the rear display keeps updating. Disconnect the charger and confirm that the page closes.
 5. After restarting the phone, restart Shizuku and open this app. If you also use the original MRSS, disable its charging animation to avoid competing for the rear display.
 
-The [1.3.4 user guide (中文)](docs/RearCharge-1.3.4-使用说明.md) covers detailed setup, time estimates and rapid unplug/replug checks. Updating an existing installation requires the same package name and signing key; a development-signed build cannot directly replace the release-signed APK.
+See the [1.3.5 user guide (中文)](docs/RearCharge-1.3.5-使用说明.md) for changes and installation checks, with links to basic setup and time-estimate details. The release APK uses the same signing key as 1.3.4 and can update it while preserving settings; a development-signed build cannot directly replace the release-signed APK.
 
-See the [1.3.5 notes (中文)](docs/RearCharge-1.3.5-使用说明.md) for the new chart and installation checks. Its vertical scale changes automatically; use the numeric wattage to compare absolute power. Stable readings are not turned into artificial swings.
+The chart's vertical scale changes automatically; use the numeric wattage to compare absolute power. Stable readings are not turned into artificial swings.
 
 ## Understanding the readings
 
@@ -88,9 +88,9 @@ flutter build apk --release --split-per-abi --target-platform android-arm64 --no
 
 In Windows PowerShell, you can run `./scripts/Test-Core.ps1` directly. The APK is written to `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`.
 
-Completed checks for 1.3.4 include 203 Java logic assertions, 11 Flutter tests, 24 preview combinations, and release APK signing, ARM64 architecture and ZIP alignment checks. Automation does not replace testing on a Xiaomi device.
+Completed local checks for 1.3.5 include 232 Java logic assertions (29 for the adaptive chart), 12 Flutter tests, static analysis, 24 preview combinations, and release APK signing, ARM64 architecture and 16 KB ZIP alignment checks. Android Lint reported 0 errors and 61 warnings.
 
-An independent copy of the public source built successfully. Android Lint reported 0 errors and 61 warnings. The [first GitHub Actions run](https://github.com/NiToot/RearCharge/actions/runs/46609587443) passed analysis, Flutter / Java tests, the ARM64 APK build and Android Lint. See the [validation record (中文)](docs/charging-1.3.4-validation.md) for the full scope. Later documentation cleanup does not imply a new APK build or hardware test.
+See the [usage and validation notes (中文)](docs/RearCharge-1.3.5-使用说明.md) for this version's scope. Signature details and SHA-256 hashes are included in the release verification attachment. Automation does not replace testing on a Xiaomi device; historical 1.3.4 results remain in the [validation record (中文)](docs/charging-1.3.4-validation.md).
 
 ```text
 lib/                        Main dashboard, appearance settings and previews

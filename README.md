@@ -19,7 +19,7 @@
 
 **Rear Charge** 是基于 MRSS 背屏控制能力改造的 Android 充电应用，提供独立的主屏电池仪表盘与背屏充电页。插电触发显示、拔线退出；开启常亮后，在正面锁屏时维持或恢复背屏充电页。
 
-当前源码版本 **1.3.5（2022）**，已发布的预览版为 **1.3.4（2021）**。1.3.5 加入嵌入式自适应功率曲线并移除背屏功率标题，详见[更新与使用说明](docs/RearCharge-1.3.5-使用说明.md)。目标设备是小米 17 Pro，实际兼容性取决于 HyperOS 与 Shizuku 状态；**锁屏时序、背屏亮灭及后台存活仍需真机验收**。1.3.4 的历史结果见[验证记录](docs/charging-1.3.4-validation.md)。
+当前预览版 **1.3.5（2022）**，加入嵌入式自适应功率曲线并移除背屏功率标题，详见[更新与使用说明](docs/RearCharge-1.3.5-使用说明.md)。目标设备是小米 17 Pro，实际兼容性取决于 HyperOS 与 Shizuku 状态；**锁屏时序、背屏亮灭及后台存活仍需真机验收**。
 
 ## 效果预览
 
@@ -54,7 +54,7 @@
 
 ## 安装与使用
 
-从 [1.3.4 预览版发布页](https://github.com/NiToot/RearCharge/releases/tag/v1.3.4)下载 APK、对应源码与校验记录。也可按[构建指南](docs/BUILDING.md)自行构建；GitHub Actions 产物属于开发测试包，不能直接覆盖原发布签名包。
+从 [1.3.5 预览版发布页](https://github.com/NiToot/RearCharge/releases/tag/v1.3.5)下载 APK、对应源码与校验记录。也可按[构建指南](docs/BUILDING.md)自行构建；GitHub Actions 产物属于开发测试包，不能直接覆盖原发布签名包。
 
 1. 安装 APK，启动 [Shizuku](https://github.com/RikkaApps/Shizuku)，然后打开「背屏充电」授权。
 2. 开启「插电自动显示」；需要正面锁屏后持续显示时，再开启「充电期间常亮」。
@@ -62,9 +62,9 @@
 4. 插电检查读数，再按电源键锁住正面屏幕，确认背屏继续更新；拔线确认退出。
 5. 手机重启后重新启动 Shizuku，并打开本应用。若同时使用原版 MRSS，请关闭其中的充电动画，避免争用背屏。
 
-完整步骤、预计时间说明及快速拔插测试见 [1.3.4 使用说明](docs/RearCharge-1.3.4-使用说明.md)。覆盖升级需要相同包名和签名；自行构建的开发签名包不能直接覆盖原发布签名包。
+更新内容及安装检查见 [1.3.5 使用说明](docs/RearCharge-1.3.5-使用说明.md)，其中链接了基础设置和预计时间说明。发布 APK 与 1.3.4 签名一致，可覆盖升级并保留设置；自行构建的开发签名包不能直接覆盖原发布签名包。
 
-1.3.5 的曲线及安装检查见[新版说明](docs/RearCharge-1.3.5-使用说明.md)。曲线的纵轴会自动变化；比较绝对功率时应以瓦数读数为准。稳定功率不会被画成虚假的大幅波动。
+曲线的纵轴会自动变化；比较绝对功率时应以瓦数读数为准。稳定功率不会被画成虚假的大幅波动。
 
 ## 读数说明
 
@@ -88,9 +88,9 @@ flutter build apk --release --split-per-abi --target-platform android-arm64 --no
 
 Windows PowerShell 可直接运行 `./scripts/Test-Core.ps1`。APK 输出到 `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`。
 
-已完成的 1.3.4 检查：203 项 Java 逻辑断言、11 项 Flutter 测试、24 个预览组合，以及发布 APK 的签名、ARM64 架构和 ZIP 对齐检查。自动化不替代小米真机验收。
+已完成的 1.3.5 本地检查：232 项 Java 逻辑断言（含 29 项曲线断言）、12 项 Flutter 测试、静态分析、24 个预览组合，以及发布 APK 的签名、ARM64 架构和 16 KB ZIP 对齐检查。Android Lint 为 0 个错误、61 条警告。
 
-公开源码副本已独立构建，Android Lint 为 0 个错误、61 条警告。[首次 GitHub Actions](https://github.com/NiToot/RearCharge/actions/runs/46609587443)已通过分析、Flutter / Java 测试、ARM64 APK 构建与 Android Lint。完整范围见[验证记录](docs/charging-1.3.4-validation.md)；后续文档整理不表示重新进行了 APK 或真机测试。
+本版验证范围见[使用与验证说明](docs/RearCharge-1.3.5-使用说明.md)，签名与 SHA-256 随 Release 的校验记录提供。自动化不替代小米真机验收；1.3.4 的历史结果保留在[验证记录](docs/charging-1.3.4-validation.md)。
 
 ```text
 lib/                        主屏仪表盘、外观设置及预览
