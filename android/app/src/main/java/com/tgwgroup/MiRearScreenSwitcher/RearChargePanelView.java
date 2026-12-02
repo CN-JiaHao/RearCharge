@@ -3,9 +3,11 @@ package com.tgwgroup.MiRearScreenSwitcher;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
@@ -20,6 +22,8 @@ public final class RearChargePanelView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Map<String, Object> profile = RearChargeSettings.profile(RearChargeSettings.fromStored(Map.of()));
     private RearChargeSession.Snapshot data;
+    private final RearChargeChart chart = new RearChargeChart();
+    private RearChargeChart.Frame chartFrame = chart.update(null, 1);
     private int ink;
     private float textScale;
 
@@ -30,13 +34,15 @@ public final class RearChargePanelView extends View {
 
     void setProfile(Map<String, Object> settings) {
         profile = settings;
+        chartFrame = chart.update(data, multiplier());
         setBackgroundColor(color("background"));
         invalidate();
     }
 
     void setSnapshot(RearChargeSession.Snapshot snapshot) {
         data = snapshot;
-        setContentDescription(label("panel_power") + " " + power()
+        chartFrame = chart.update(snapshot, multiplier());
+        setContentDescription(powerLabel() + " " + power()
                 + ", " + label("panel_metric_level") + " " + metric("level")
                 + ", " + label("panel_metric_temperature") + " " + metric("temperature"));
         invalidate();
@@ -116,11 +122,6 @@ public final class RearChargePanelView extends View {
         fm = paint.getFontMetrics();
         c.drawText(s, x + (center ? (width - paint.measureText(s)) / 2 : 0), y + (height - fm.descent - fm.ascent) / 2, paint);
     }
-    private void line(Canvas c, float x1, float y1, float x2, float y2, int color, float width) {
-        paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(width); paint.setColor(color);
-        c.drawLine(x1, y1, x2, y2, paint);
-    }
-
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if (getWidth() <= 0 || getHeight() <= 0) return;
@@ -142,6 +143,7 @@ public final class RearChargePanelView extends View {
                     44, 12, 390, 40, 24, hot ? warning : ink, false, false);
         }
         boolean ring = value("layout").equals("ring") && on("showRing");
+        if (on("showChart")) drawChart(canvas, ring);
         if (fields.contains("level") && !ring)
             text(canvas, metric("level"), 460, 12, 114, 40, 28, color("levelColor"), true, false);
         if (ring) {
@@ -156,11 +158,9 @@ public final class RearChargePanelView extends View {
         }
         if (fields.contains("power")) {
             float x = ring ? 207 : 26, width = ring ? 367 : 548;
-            text(canvas, powerLabel(), x, 62, width, 32, 22, ink, false, false);
-            text(canvas, power(), x, 99, width, 116, ring ? 72 : value("layout").equals("classic") ? 108 : 94,
+            text(canvas, power(), x, 82, width, 116, ring ? 72 : value("layout").equals("classic") ? 108 : 94,
                     color("powerColor"), true, false);
         }
-        if (on("showChart")) drawChart(canvas);
         List<String> grid = new ArrayList<>(), footer = new ArrayList<>();
         for (String name : fields) {
             if (List.of("current", "voltage", "peak", "average").contains(name)) grid.add(name);
@@ -181,23 +181,36 @@ public final class RearChargePanelView extends View {
         canvas.restore();
     }
 
-    private void drawChart(Canvas canvas) {
-        for (int y : new int[]{230, 240, 250}) line(canvas, 26, y, 574, y, ColorUtils.setAlphaComponent(ink, 35), 1);
-        if (data == null || data.history.isEmpty()) return;
-        double max = 5;
-        for (RearChargeSession.Sample point : data.history)
-            if (point.at >= data.now - 120000 && Double.isFinite(point.watts)) max = Math.max(max, Math.abs(point.watts));
-        Path path = new Path();
-        boolean connected = false;
-        long previous = -1;
-        for (RearChargeSession.Sample point : data.history) {
-            if (point.at < data.now - 120000 || !Double.isFinite(point.watts)) { connected = false; continue; }
-            float x = 26 + Math.max(0, Math.min(1, (point.at - (data.now - 120000)) / 120000f)) * 548;
-            float y = 250 - (float) (Math.abs(point.watts) / max) * 22;
-            if (!connected || point.at - previous > 2500) path.moveTo(x, y); else path.lineTo(x, y);
-            connected = true; previous = point.at;
+    private void drawChart(Canvas canvas, boolean ring) {
+        if (chartFrame.points.isEmpty()) return;
+        float left = ring ? 207 : 26, width = 574 - left, top = 146, bottom = 246;
+        Path line = new Path(), fill = new Path();
+        float lastX = left, lastY = bottom;
+        boolean started = false;
+        for (RearChargeChart.Point point : chartFrame.points) {
+            float x = left + point.x * width, y = bottom - point.y * (bottom - top);
+            if (!point.connect) {
+                if (started) { fill.lineTo(lastX, bottom); fill.close(); }
+                line.moveTo(x, y);
+                fill.moveTo(x, bottom); fill.lineTo(x, y);
+            } else { line.lineTo(x, y); fill.lineTo(x, y); }
+            started = true; lastX = x; lastY = y;
         }
-        paint.setColor(color("chartColor")); paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(3);
-        canvas.drawPath(path, paint);
+        fill.lineTo(lastX, bottom); fill.close();
+        int chartColor = color("chartColor");
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(chartColor);
+        paint.setShader(new LinearGradient(0, top, 0, bottom,
+                ColorUtils.setAlphaComponent(chartColor, 55), ColorUtils.setAlphaComponent(chartColor, 0), Shader.TileMode.CLAMP));
+        canvas.drawPath(fill, paint);
+        paint.setShader(null);
+        paint.setColor(ColorUtils.setAlphaComponent(chartColor, 205));
+        paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(2.5f);
+        paint.setStrokeCap(Paint.Cap.ROUND); paint.setStrokeJoin(Paint.Join.ROUND);
+        canvas.drawPath(line, paint);
+        if (chartFrame.latestFresh) {
+            paint.setStyle(Paint.Style.FILL); paint.setColor(chartColor);
+            canvas.drawCircle(lastX, lastY, 3.5f, paint);
+        }
     }
 }

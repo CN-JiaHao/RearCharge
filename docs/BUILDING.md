@@ -47,10 +47,12 @@ flutter build apk --release --split-per-abi --target-platform android-arm64 --no
 图片由 Flutter 测试绘制，内容是演示数据。设置 `CAPTURE_CHARGE_PREVIEWS=1` 后运行：
 
 ```sh
-flutter test test/charge_panel_preview_test.dart test/dashboard_test.dart --no-pub
+flutter test test/charge_panel_preview_test.dart test/dashboard_test.dart --no-pub --concurrency=1
 ```
 
 在 PowerShell 中先设置 `$env:CAPTURE_CHARGE_PREVIEWS='1'`。可用 `CAPTURE_CHARGE_FONT` 指定本机有使用权的中文字体文件；Windows 默认尝试系统微软雅黑。非 Windows 环境请显式指定中文字体。字体文件不随源码分发。
+
+如连续截图出现字形缺失，可设置 `CHARGE_PREVIEW_CASE` 为文件名（不含 `.png`，例如 `classic`、`trend-temperature` 或 `ring-en-x10`），每个进程只生成这一张。完成后清除此变量恢复全量预览；最终图片须目检文字完整性，测试通过本身不证明截图完整。
 
 PNG 输出到 `build/layout-previews/`，README 使用的固定示例放在 `docs/images/`。只在有意更新示例图时按以下映射复制文件：
 

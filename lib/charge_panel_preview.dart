@@ -36,14 +36,7 @@ class _PanelPainter extends CustomPainter {
   double get multiplier =>
       double.tryParse(p['powerMultiplier']?.toString() ?? '') ?? 1;
   String get demoPower =>
-      '${(38.6 * (multiplier.isFinite ? multiplier : 1)).toStringAsFixed(1)} W';
-  String get powerLabel => t(
-    p['smoothing'] == '5s'
-        ? 'panel_power_smoothed5'
-        : p['smoothing'] == '3s'
-        ? 'panel_power_smoothed'
-        : 'panel_power',
-  );
+      '${(31.3 * (multiplier.isFinite ? multiplier : 1)).toStringAsFixed(1)} W';
   Color color(String key) {
     final value = p[key] as String;
     final hex = ChargePanelConfig.rgb.hasMatch(value.trim())
@@ -136,10 +129,11 @@ class _PanelPainter extends CustomPainter {
       );
     }
     final ring = layout == 'ring' && on('showRing');
+    if (on('showChart')) drawChart(canvas, ring);
     if (fields.contains('level') && !ring) {
       label(
         canvas,
-        '68%',
+        '50%',
         const Rect.fromLTWH(460, 12, 114, 40),
         28,
         color('levelColor'),
@@ -157,13 +151,13 @@ class _PanelPainter extends CustomPainter {
       canvas.drawArc(
         bounds,
         -math.pi / 2,
-        2 * math.pi * .68,
+        2 * math.pi * .50,
         false,
         paint..color = color('levelColor'),
       );
       label(
         canvas,
-        '68%',
+        '50%',
         const Rect.fromLTWH(34, 111, 132, 57),
         39,
         color('levelColor'),
@@ -181,11 +175,10 @@ class _PanelPainter extends CustomPainter {
     }
     if (fields.contains('power')) {
       final x = ring ? 207.0 : 26.0, width = ring ? 367.0 : 548.0;
-      label(canvas, powerLabel, Rect.fromLTWH(x, 62, width, 32), 22, ink);
       label(
         canvas,
         demoPower,
-        Rect.fromLTWH(x, 99, width, 116),
+        Rect.fromLTWH(x, 82, width, 116),
         ring
             ? 72
             : layout == 'classic'
@@ -195,60 +188,14 @@ class _PanelPainter extends CustomPainter {
         bold: true,
       );
     }
-    if (on('showChart')) {
-      for (final y in [230.0, 240.0, 250.0]) {
-        canvas.drawLine(
-          Offset(26, y),
-          Offset(574, y),
-          Paint()..color = ink.withValues(alpha: .14),
-        );
-      }
-      const samples = [
-        .18,
-        .23,
-        .4,
-        .68,
-        .65,
-        .85,
-        .88,
-        .82,
-        .71,
-        .76,
-        .73,
-        .61,
-        .65,
-        .56,
-        .59,
-        .64,
-        .62,
-        .67,
-      ];
-      final path = Path();
-      for (var i = 0; i < samples.length; i++) {
-        final x = 26 + 548 * i / (samples.length - 1),
-            y = 250 - samples[i] * 22;
-        if (i == 0) {
-          path.moveTo(x, y);
-        } else {
-          path.lineTo(x, y);
-        }
-      }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = color('chartColor')
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3,
-      );
-    }
     final values = {
-      'current': '9.48 A',
-      'voltage': '4.07 V',
-      'peak': '${(68.5 * multiplier).toStringAsFixed(1)} W',
-      'average': '${(42.3 * multiplier).toStringAsFixed(1)} W',
-      'temperature': temperatureAlert ? '46.2 °C' : '36.4 °C',
-      'elapsed': '12:36',
-      'eta': '24 ${t('panel_minutes')}',
+      'current': '7.62 A',
+      'voltage': '4.11 V',
+      'peak': '${(66.3 * multiplier).toStringAsFixed(1)} W',
+      'average': '${(31.1 * multiplier).toStringAsFixed(1)} W',
+      'temperature': temperatureAlert ? '46.2 °C' : '37.0 °C',
+      'elapsed': '10:55',
+      'eta': '21 ${t('panel_minutes')}',
     };
     final grid = fields
         .where(
@@ -299,6 +246,80 @@ class _PanelPainter extends CustomPainter {
       );
     }
     canvas.restore();
+  }
+
+  void drawChart(Canvas canvas, bool ring) {
+    final left = ring ? 207.0 : 26.0, width = 574 - left;
+    const top = 146.0, bottom = 246.0;
+    // Demo data uses the same initial range calculation as the native chart.
+    const watts = [
+      30.0,
+      30.4,
+      30.6,
+      31.0,
+      31.1,
+      31.8,
+      31.9,
+      32.1,
+      31.6,
+      31.4,
+      30.9,
+      31.2,
+      31.0,
+      31.5,
+      31.2,
+      31.3,
+      31.7,
+      31.4,
+      31.3,
+    ];
+    final factor = multiplier.isFinite && multiplier > 0 ? multiplier : 1.0;
+    final minimum = 30.0 * factor, maximum = 32.1 * factor;
+    final center = (minimum + maximum) / 2;
+    final span = math.max(
+      math.max(4.0, center * .12),
+      (maximum - minimum) * 1.3,
+    );
+    final lower = math.max(0.0, center - span / 2);
+    final path = Path();
+    var latest = Offset.zero;
+    for (var i = 0; i < watts.length; i++) {
+      final x = left + width * i / (watts.length - 1);
+      final y = bottom - (watts[i] * factor - lower) / span * (bottom - top);
+      latest = Offset(x, y);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    final fill = Path.from(path)
+      ..lineTo(574, bottom)
+      ..lineTo(left, bottom)
+      ..close();
+    final col = color('chartColor');
+    canvas.drawPath(
+      fill,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            col.withValues(alpha: 55 / 255),
+            col.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromLTRB(left, top, 574, bottom)),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = col.withValues(alpha: 205 / 255)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawCircle(latest, 3.5, Paint()..color = col);
   }
 
   @override

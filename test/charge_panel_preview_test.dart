@@ -31,6 +31,7 @@ void main() {
           await Directory('build/layout-previews').create(recursive: true);
         });
       }
+      var rendered = 0;
       for (final language in ['zhCN', 'en']) {
         final strings = language == 'en'
             ? ChargeLayoutStrings.en
@@ -38,6 +39,12 @@ void main() {
         for (final multiplier in ['1.00', '10.00']) {
           for (final name in ChargePanelConfig.layouts) {
             for (final temperatureAlert in [false, true]) {
+              final previewName =
+                  '$name${temperatureAlert ? '-temperature' : ''}${language == 'en' ? '-en' : ''}${multiplier == '10.00' ? '-x10' : ''}';
+              final selected = Platform.environment['CHARGE_PREVIEW_CASE'];
+              if (capture && selected != null && selected != previewName) {
+                continue;
+              }
               final p = ChargePanelConfig.defaults(name);
               p['textSize'] = 'large';
               p['powerMultiplier'] = multiplier;
@@ -58,6 +65,7 @@ void main() {
                 ),
               );
               await tester.pumpAndSettle();
+              rendered++;
               expect(tester.takeException(), isNull);
               expect(
                 tester.getSize(find.byType(ChargePanelPreview)),
@@ -68,12 +76,16 @@ void main() {
                     key.currentContext!.findRenderObject()!
                         as RenderRepaintBoundary;
                 await tester.runAsync(() async {
+                  // Warm the custom-font raster cache before exporting the preview.
+                  final warmup = await boundary.toImage(pixelRatio: 1);
+                  await warmup.toByteData(format: ui.ImageByteFormat.png);
+                  warmup.dispose();
                   final image = await boundary.toImage(pixelRatio: 1);
                   final bytes = await image.toByteData(
                     format: ui.ImageByteFormat.png,
                   );
                   await File(
-                    'build/layout-previews/$name${temperatureAlert ? '-temperature' : ''}${language == 'en' ? '-en' : ''}${multiplier == '10.00' ? '-x10' : ''}.png',
+                    'build/layout-previews/$previewName.png',
                   ).writeAsBytes(bytes!.buffer.asUint8List());
                   image.dispose();
                 });
@@ -82,6 +94,11 @@ void main() {
           }
         }
       }
+      expect(
+        rendered,
+        greaterThan(0),
+        reason: 'selected preview case must exist',
+      );
     },
   );
 }

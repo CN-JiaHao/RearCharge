@@ -333,7 +333,7 @@ class _ChargeDashboardPageState extends State<ChargeDashboardPage>
                       onPressed: () => showAboutDialog(
                         context: context,
                         applicationName: tr('背屏充电', 'Rear Charge'),
-                        applicationVersion: '1.3.4',
+                        applicationVersion: '1.3.5',
                         applicationIcon: Image.asset(
                           'assets/rear_charge_icon.png',
                           width: 64,
