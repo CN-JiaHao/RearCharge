@@ -90,7 +90,7 @@ Windows PowerShell 可直接运行 `./scripts/Test-Core.ps1`。APK 输出到 `bu
 
 已完成的 1.3.5 本地检查：232 项 Java 逻辑断言（含 29 项曲线断言）、12 项 Flutter 测试、静态分析、24 个预览组合，以及发布 APK 的签名、ARM64 架构和 16 KB ZIP 对齐检查。Android Lint 为 0 个错误、61 条警告。
 
-本版验证范围见[使用与验证说明](docs/RearCharge-1.3.5-使用说明.md)，签名与 SHA-256 随 Release 的校验记录提供。自动化不替代小米真机验收；1.3.4 的历史结果保留在[验证记录](docs/charging-1.3.4-validation.md)。
+[1.3.5 GitHub Actions](https://github.com/NiToot/RearCharge/actions/runs/46803846524)已通过分析、Flutter / Java 测试、ARM64 构建与 Android Lint。本版验证范围见[使用与验证说明](docs/RearCharge-1.3.5-使用说明.md)，签名与 SHA-256 随 Release 的校验记录提供。自动化不替代小米真机验收；1.3.4 的历史结果保留在[验证记录](docs/charging-1.3.4-validation.md)。
 
 ```text
 lib/                        主屏仪表盘、外观设置及预览

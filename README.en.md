@@ -90,7 +90,7 @@ In Windows PowerShell, you can run `./scripts/Test-Core.ps1` directly. The APK i
 
 Completed local checks for 1.3.5 include 232 Java logic assertions (29 for the adaptive chart), 12 Flutter tests, static analysis, 24 preview combinations, and release APK signing, ARM64 architecture and 16 KB ZIP alignment checks. Android Lint reported 0 errors and 61 warnings.
 
-See the [usage and validation notes (中文)](docs/RearCharge-1.3.5-使用说明.md) for this version's scope. Signature details and SHA-256 hashes are included in the release verification attachment. Automation does not replace testing on a Xiaomi device; historical 1.3.4 results remain in the [validation record (中文)](docs/charging-1.3.4-validation.md).
+The [1.3.5 GitHub Actions run](https://github.com/NiToot/RearCharge/actions/runs/46803846524) passed analysis, Flutter / Java tests, the ARM64 build and Android Lint. See the [usage and validation notes (中文)](docs/RearCharge-1.3.5-使用说明.md) for this version's scope. Signature details and SHA-256 hashes are included in the release verification attachment. Automation does not replace testing on a Xiaomi device; historical 1.3.4 results remain in the [validation record (中文)](docs/charging-1.3.4-validation.md).
 
 ```text
 lib/                        Main dashboard, appearance settings and previews
