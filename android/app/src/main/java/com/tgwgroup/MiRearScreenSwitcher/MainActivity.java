@@ -2,6 +2,8 @@
 package com.tgwgroup.MiRearScreenSwitcher;
 
 import android.Manifest;
+import android.app.ActivityManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
@@ -19,6 +21,7 @@ import java.util.Map;
 import rikka.shizuku.Shizuku;
 
 public class MainActivity extends FlutterActivity {
+    private static final String KEY_HIDE_RECENTS = "hide_recents_enabled";
     private MethodChannel channel;
     private final Shizuku.OnBinderReceivedListener received = this::permissionChanged;
     private final Shizuku.OnBinderDeadListener dead = this::permissionChanged;
@@ -41,6 +44,27 @@ public class MainActivity extends FlutterActivity {
         stopService(new Intent(this, AlwaysWakeUpService.class));
         stopService(new Intent(this, NotificationService.class));
         stopService(new Intent(this, RearScreenKeeperService.class));
+        applyRecentsVisibility();
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        applyRecentsVisibility();
+    }
+    private void applyRecentsVisibility() {
+        try {
+            boolean hide = getSharedPreferences("mrss_settings", MODE_PRIVATE).getBoolean(KEY_HIDE_RECENTS, true);
+            ComponentName self = new ComponentName(this, MainActivity.class);
+            ActivityManager manager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            if (manager == null) return;
+            for (ActivityManager.AppTask task : manager.getAppTasks()) {
+                ActivityManager.TaskInfo info = task.getTaskInfo();
+                if (info != null && info.baseIntent != null && self.equals(info.baseIntent.getComponent())) {
+                    task.setExcludeFromRecents(hide);
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // The manifest default already hides the task; dynamic changes are best effort on OEM skins.
+        }
     }
     @Override public void onDestroy() {
         Shizuku.removeBinderReceivedListener(received);
@@ -68,7 +92,11 @@ public class MainActivity extends FlutterActivity {
                         result.success(null); break;
                     case "getChargingControls": {
                         boolean legacy = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE).getBoolean("flutter.charging_animation_enabled", true);
-                        result.success(Map.of("enabled", prefs.getBoolean("charging_animation_enabled", legacy), "alwaysOn", prefs.getBoolean("charging_always_on_enabled", true)));
+                        result.success(Map.of(
+                                "enabled", prefs.getBoolean("charging_animation_enabled", legacy),
+                                "alwaysOn", prefs.getBoolean("charging_always_on_enabled", true),
+                                "hideRecents", prefs.getBoolean(KEY_HIDE_RECENTS, true),
+                                "bootAutostart", prefs.getBoolean(BootReceiver.KEY_BOOT_AUTOSTART, true)));
                         break;
                     }
                     case "getTemperatureSettings":
@@ -124,6 +152,22 @@ public class MainActivity extends FlutterActivity {
                             else editor.putString(entry.getKey(), (String) entry.getValue());
                         }
                         editor.apply(); result.success(true); break;
+                    }
+                    case "setBackgroundOption": {
+                        String key = call.argument("key");
+                        Boolean value = call.argument("enabled");
+                        if (!(KEY_HIDE_RECENTS.equals(key) || BootReceiver.KEY_BOOT_AUTOSTART.equals(key))
+                                || !(value instanceof Boolean))
+                            throw new IllegalArgumentException("Invalid background option");
+                        prefs.edit().putBoolean(key, value).apply();
+                        if (KEY_HIDE_RECENTS.equals(key)) applyRecentsVisibility();
+                        result.success(true); break;
+                    }
+                    case "openAutostartSettings": {
+                        startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.parse("package:" + getPackageName()))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                        result.success(null); break;
                     }
                     case "getBatteryDashboard": result.success(dashboard()); break;
                     default: result.notImplemented();
