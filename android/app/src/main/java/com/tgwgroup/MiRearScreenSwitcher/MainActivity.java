@@ -57,7 +57,7 @@ public class MainActivity extends FlutterActivity {
             ActivityManager manager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
             if (manager == null) return;
             for (ActivityManager.AppTask task : manager.getAppTasks()) {
-                ActivityManager.RecentTaskInfo info = task.getRecentTaskInfo();
+                ActivityManager.RecentTaskInfo info = task.getTaskInfo();
                 if (info != null && info.baseIntent != null && self.equals(info.baseIntent.getComponent())) {
                     task.setExcludeFromRecents(hide);
                 }
