@@ -21,6 +21,7 @@ class _ChargeDashboardPageState extends State<ChargeDashboardPage>
   Timer? _timer;
   Map<String, Object?> _data = {};
   bool _enabled = true, _alwaysOn = true, _shizuku = false;
+  bool _hideRecents = true, _bootAutostart = true;
   bool _busy = true, _reading = false, _active = true, _readError = false;
   int _generation = 0;
   String tr(String zh, String en) {
@@ -49,6 +50,13 @@ class _ChargeDashboardPageState extends State<ChargeDashboardPage>
           '插电自动显示': '插電自動顯示',
           '拔线后退出充电页': '拔線後退出充電頁',
           '充电期间常亮': '充電期間常亮',
+          '后台选项': '背景選項',
+          '隐藏最近任务': '隱藏最近工作',
+          '不在最近任务中显示，避免误清理': '不在最近工作中顯示，避免誤清理',
+          '开机自启动': '開機自動啟動',
+          '重启后自动启动充电监测': '重開機後自動啟動充電監測',
+          '系统自启动设置': '系統自動啟動設定',
+          '在系统设置中允许本应用自启动': '在系統設定中允許此應用程式自動啟動',
           '背屏外观': '背屏外觀',
           '三套布局 · RGB 自定义': '三套版面 · RGB 自訂',
           'Shizuku 已授权': 'Shizuku 已授權',
@@ -90,6 +98,8 @@ class _ChargeDashboardPageState extends State<ChargeDashboardPage>
       if (!mounted) return;
       _enabled = settings?['enabled'] != false;
       _alwaysOn = settings?['alwaysOn'] != false;
+      _hideRecents = settings?['hideRecents'] != false;
+      _bootAutostart = settings?['bootAutostart'] != false;
       final started = await _channel.invokeMethod<bool>(
         'toggleChargingService',
         {'enabled': _enabled},
@@ -183,6 +193,29 @@ class _ChargeDashboardPageState extends State<ChargeDashboardPage>
           _alwaysOn = enabled;
         } else {
           _enabled = enabled;
+        }
+      });
+    } catch (_) {
+      if (mounted) _message(tr('设置失败，请重试', 'Could not save. Please retry.'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _setBackgroundOption(String key, bool enabled) async {
+    setState(() => _busy = true);
+    try {
+      final ok = await _channel.invokeMethod<bool>(
+        'setBackgroundOption',
+        {'key': key, 'enabled': enabled},
+      );
+      if (ok != true) throw StateError('Rejected');
+      if (!mounted) return;
+      setState(() {
+        if (key == 'hideRecents') {
+          _hideRecents = enabled;
+        } else {
+          _bootAutostart = enabled;
         }
       });
     } catch (_) {
@@ -607,6 +640,74 @@ class _ChargeDashboardPageState extends State<ChargeDashboardPage>
                             ),
                           );
                           if (mounted) _refresh();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  tr('后台选项', 'BACKGROUND'),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: _muted,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _card(
+                  Column(
+                    children: [
+                      SwitchListTile(
+                        key: const ValueKey('background-hide-recents'),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(tr('隐藏最近任务', 'Hide from recent tasks')),
+                        subtitle: Text(
+                          tr(
+                            '不在最近任务中显示，避免误清理',
+                            'Keep the app out of Recents to avoid accidental swipes',
+                          ),
+                        ),
+                        value: _hideRecents,
+                        onChanged: _busy
+                            ? null
+                            : (v) => _setBackgroundOption('hideRecents', v),
+                      ),
+                      const Divider(height: 24),
+                      SwitchListTile(
+                        key: const ValueKey('background-boot-autostart'),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(tr('开机自启动', 'Start on boot')),
+                        subtitle: Text(
+                          tr(
+                            '重启后自动启动充电监测',
+                            'Restart charging monitor after a reboot',
+                          ),
+                        ),
+                        value: _bootAutostart,
+                        onChanged: _busy
+                            ? null
+                            : (v) => _setBackgroundOption('bootAutostart', v),
+                      ),
+                      const Divider(height: 24),
+                      ListTile(
+                        key: const ValueKey('background-autostart-settings'),
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.settings_outlined, color: _purple),
+                        title: Text(tr('系统自启动设置', 'System autostart settings')),
+                        subtitle: Text(
+                          tr(
+                            '在系统设置中允许本应用自启动',
+                            'Allow autostart for this app in system settings',
+                          ),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () async {
+                          try {
+                            await _channel.invokeMethod<void>('openAutostartSettings');
+                          } catch (_) {
+                            if (mounted) _message(tr('设置失败，请重试', 'Could not save. Please retry.'));
+                          }
                         },
                       ),
                     ],
