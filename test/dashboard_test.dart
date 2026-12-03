@@ -162,6 +162,40 @@ void main() {
     },
   );
   testWidgets(
+    'background switches persist hide-recents and boot-autostart choices',
+    (tester) async {
+      await tester.pumpWidget(const RearChargeApp(locale: Locale('zh', 'CN')));
+      await tester.pumpAndSettle();
+      final hide = find.byKey(const ValueKey('background-hide-recents'));
+      await tester.scrollUntilVisible(hide, 250);
+      await tester.pumpAndSettle();
+      await tester.tap(hide);
+      await tester.pumpAndSettle();
+      final hideCall = calls.lastWhere((c) => c.method == 'setBackgroundOption');
+      expect(hideCall.arguments['key'], 'hideRecents');
+      expect(hideCall.arguments['enabled'], isFalse);
+      expect(tester.widget<SwitchListTile>(hide).value, isFalse);
+
+      final boot = find.byKey(const ValueKey('background-boot-autostart'));
+      await tester.scrollUntilVisible(boot, 250);
+      await tester.pumpAndSettle();
+      await tester.tap(boot);
+      await tester.pumpAndSettle();
+      final bootCall = calls.lastWhere((c) => c.method == 'setBackgroundOption');
+      expect(bootCall.arguments['key'], 'bootAutostart');
+      expect(bootCall.arguments['enabled'], isFalse);
+      expect(tester.widget<SwitchListTile>(boot).value, isFalse);
+
+      final settings = find.byKey(const ValueKey('background-autostart-settings'));
+      await tester.scrollUntilVisible(settings, 250);
+      await tester.pumpAndSettle();
+      await tester.tap(settings);
+      await tester.pumpAndSettle();
+      expect(calls.where((c) => c.method == 'openAutostartSettings'), isNotEmpty);
+      await close(tester);
+    },
+  );
+  testWidgets(
     'dashboard stops polling when hidden and ignores a late reading after disposal',
     (tester) async {
       await tester.pumpWidget(const RearChargeApp());
